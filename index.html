@@ -134,7 +134,9 @@
       <a href="#diario">Trabajo diario</a>
       <a href="#integrar">Integrar</a>
       <a href="#conflictos">Conflictos</a>
+      <a href="#problemas">Problemas frecuentes</a>
       <a href="#chuleta">Chuleta</a>
+      <a href="#entrega">Antes de entregar</a>
     </nav>
 
     <section id="idea">
@@ -164,28 +166,45 @@
 
     <section id="preparacion">
       <h2>2. Antes de empezar</h2>
-
       <div class="paso">
-        <h3>2.1. Un repositorio y tres colaboradores</h3>
+        <h3>2.1. Preparar Git y el repositorio del equipo</h3>
+        <p>Cada persona necesita su cuenta de GitHub y Git instalado. En Windows, abre Git Bash y comprueba la instalación:</p>
+        <pre><code>git --version</code></pre>
         <ol>
-          <li>Una persona crea el repositorio en GitHub.</li>
-          <li>En <strong>Settings → Collaborators</strong> invita a las otras dos personas.</li>
-          <li>El repositorio contiene el esqueleto inicial: <code>index.html</code>, <code>css/</code>, <code>js/</code>, <code>html/</code> si hace falta y <code>README.md</code>.</li>
-          <li>Ese esqueleto se sube a <code>main</code> antes de crear ramas.</li>
+          <li>Una persona crea en GitHub el repositorio del proyecto y marca la opción de añadir un README para tener un primer commit.</li>
+          <li>Comprueba que la rama principal se llama <code>main</code>. Si aparece <code>master</code> u otro nombre, acordad con el profesor cambiarla a <code>main</code> antes de clonar. No alternéis ambos nombres en los comandos.</li>
+          <li>En <strong>Settings → Collaborators</strong>, invita a las otras dos personas. Ambas deben aceptar la invitación con su propia cuenta.</li>
+          <li>La persona que creó el repositorio prepara el esqueleto inicial en <code>main</code>, usando <strong>Add file → Create new file</strong> y confirmando cada archivo en GitHub.</li>
         </ol>
+        <pre><code>index.html
+css/estilos.css
+js/app.js
+README.md</code></pre>
+        <p><code>index.html</code> debe ser un HTML básico que enlace <code>css/estilos.css</code> y cargue <code>js/app.js</code>. Los otros dos archivos pueden empezar con un comentario. Añadid <code>html/</code> solo si necesitáis páginas adicionales.</p>
+        <p><strong>Git no conserva carpetas vacías.</strong> Para que una carpeta llegue a los compañeros debe contener algún archivo confirmado. Esta preparación inicial es la excepción a la regla de no programar en <code>main</code>: después, cada alumno trabaja en su rama.</p>
+        <p>El repositorio de este manual puede utilizar <code>master</code>; los comandos de la práctica se refieren al nuevo repositorio del equipo, cuya rama principal será <code>main</code>.</p>
       </div>
-
       <div class="paso">
-        <h3>2.2. Clonar el repositorio</h3>
-        <p>Cada integrante abre Git Bash en la carpeta donde quiere guardar el proyecto y ejecuta:</p>
+        <h3>2.2. Clonar y configurar tu identidad</h3>
+        <p>Cuando el esqueleto esté publicado, cada integrante abre Git Bash en la carpeta donde quiere guardar su copia. Copia la URL HTTPS desde <strong>Code</strong> en GitHub y sustituye los nombres de ejemplo:</p>
         <pre><code>git clone URL_DEL_REPOSITORIO
 cd nombre-del-repositorio
-git branch</code></pre>
-        <p>El asterisco <code>*</code> indica la rama actual. Al comenzar debe aparecer <code>main</code>.</p>
+git branch
+git config user.name "Tu nombre y apellidos"
+git config user.email "tu-correo-asociado-a-github"
+git config --get user.name
+git config --get user.email</code></pre>
+        <p>El asterisco <code>*</code> debe señalar <code>main</code>. Estos comandos de configuración se ejecutan dentro del repositorio y afectan solo a esta copia. En un ordenador compartido, cada alumno debe utilizar su propia copia y comprobar su identidad.</p>
+        <p>El nombre y el correo identifican al autor de los commits: <strong>no sirven para iniciar sesión en GitHub</strong>. Puedes usar el correo privado <code>noreply</code> que GitHub muestra en la configuración de tu cuenta.</p>
       </div>
-
+      <div class="paso">
+        <h3>2.3. Autenticarse y situarse en la carpeta correcta</h3>
+        <p>Con Git for Windows y Git Credential Manager, el primer acceso que requiera autenticación puede abrir el navegador: inicia sesión con tu cuenta y autoriza el acceso. GitHub no acepta la contraseña de la cuenta como contraseña de Git por HTTPS. Si no aparece ese acceso o se utiliza la cuenta de otro alumno, pide ayuda al profesor para revisar las credenciales guardadas.</p>
+        <p>En equipos compartidos, no guardes credenciales en una sesión que usarán otros alumnos. Antes de publicar, comprueba qué cuenta se está utilizando.</p>
+        <p>Ejecuta los ejemplos desde la carpeta principal del proyecto. <code>pwd</code> muestra dónde estás y <code>ls</code> muestra sus archivos. Los nombres como <code>URL_DEL_REPOSITORIO</code> y <code>nombre-del-repositorio</code> son ejemplos que debes sustituir.</p>
+      </div>
       <div class="aviso">
-        <p><strong><code>origin</code> no es un comando.</strong> Es el apodo que Git da al repositorio de GitHub después de clonarlo. Por eso escribimos <code>git pull origin main</code> o <code>git push origin trabajo-js</code>.</p>
+        <p><strong><code>origin</code> no es un comando.</strong> Es el nombre que Git asigna normalmente al repositorio remoto al clonarlo. Tu copia local y GitHub son copias distintas: <code>commit</code> guarda en tu copia y <code>push</code> publica los commits.</p>
       </div>
     </section>
 
@@ -194,7 +213,7 @@ git branch</code></pre>
       <p>Cada integrante crea <strong>su propia rama</strong> desde una <code>main</code> actualizada. El ejemplo siguiente es para la persona responsable de JavaScript.</p>
 
       <pre><code>git switch main
-git pull origin main
+git pull --ff-only origin main
 git switch -c trabajo-js
 git push -u origin trabajo-js</code></pre>
 
@@ -209,9 +228,11 @@ git push -u origin trabajo-js</code></pre>
 
     <section id="diario">
       <h2>4. Trabajo diario: modificar, guardar y subir</h2>
-      <p>Antes de escribir código, comprueba la rama:</p>
+      <p>Antes de escribir código, guarda y confirma cualquier trabajo pendiente en su rama. Después selecciona tu rama y actualízala desde GitHub. Ejemplo para JavaScript:</p>
 
-      <pre><code>git branch
+      <pre><code>git switch trabajo-js
+git pull --ff-only origin trabajo-js
+git branch
 git status</code></pre>
 
       <p>Al terminar una tarea pequeña y comprobable:</p>
@@ -225,66 +246,83 @@ git push</code></pre>
         <p><strong>Un commit es un punto de control.</strong> El mensaje debe explicar el cambio: “Crear estilos de cabecera”, “Añadir estructura de contacto”, “Corregir cálculo del total”. Evita mensajes como “cambios”, “hola” o “arreglo”.</p>
       </div>
 
-      <p><code>git add .</code> también funciona, pero prepara <strong>todo</strong> lo modificado. Al empezar, es más seguro indicar el archivo o carpeta que realmente quieres incluir.</p>
+      <p><code>git add .</code> prepara los cambios del directorio actual y sus subdirectorios, incluidos archivos nuevos no ignorados y eliminaciones. Desde <code>js/</code> no prepara los cambios de <code>css/</code>. Al empezar, indica el archivo que quieres incluir y revisa <code>git status</code> antes del commit.</p>
+      <p>Guardar en el editor, hacer commit y hacer push son tres pasos diferentes. Si Git dice que no hay cambios para confirmar, no necesitas crear otro commit. Si falla cualquier comando, detente y revisa el mensaje antes de continuar.</p>
     </section>
 
     <section id="integrar">
-      <h2>5. Integrar por hitos, no el último día</h2>
-      <p>No esperéis a terminar el proyecto entero. Integrad, probad y repetid al cerrar cada hito: estructura inicial, estilos base, primera interacción, versión de entrega… Así los conflictos son pequeños.</p>
-
+      <h2>5. Integrar por hitos y por turnos</h2>
+      <p>No esperéis al último día. Integrad al cerrar cada hito: estructura inicial, estilos base, primera interacción y versión de entrega.</p>
+      <div class="idea"><p><strong>Cada alumno integra su propia rama desde su ordenador.</strong> Acordad el turno: HTML/README, después CSS y después JavaScript. El turno abarca actualizar, probar, integrar y publicar. Nadie más publica en <code>main</code> mientras ese turno esté en curso.</p></div>
+      <p>Los ejemplos siguientes son para JavaScript. La persona de CSS sustituye <code>trabajo-js</code> por <code>trabajo-css</code> y la de HTML por <code>trabajo-html-readme</code>. No hay un coordinador que fusione las ramas de los demás.</p>
       <div class="paso">
-        <h3>5.1. Antes de integrar: traer <code>main</code> a tu rama</h3>
-        <p>Ejemplo para la rama de JavaScript. Antes, guarda o confirma cualquier cambio que tengas en curso.</p>
-        <pre><code>git switch main
-git pull origin main
+        <h3>5.1. Preparar tu rama</h3>
+        <p>En tu rama, guarda los archivos en el editor, revisa <code>git status</code> y confirma los cambios con <code>git add</code> y <code>git commit</code>. Debe quedar el directorio de trabajo limpio. <strong>Guardar en VS Code no sustituye al commit.</strong></p>
+        <pre><code>git switch trabajo-js
+git pull --ff-only origin trabajo-js
+git switch main
+git pull --ff-only origin main
 git switch trabajo-js
-git merge main
-git push</code></pre>
-        <p>Ahora <code>trabajo-js</code> contiene su trabajo y lo que ya se integró en <code>main</code>. Abre la web en el navegador y comprueba que HTML, CSS y JavaScript siguen encajando.</p>
+git merge main</code></pre>
+        <p>Tu rama ya incorpora lo último de <code>main</code>. Si aparece un conflicto, detente y sigue el apartado 6. Después abre la web y prueba que HTML, CSS y JavaScript funcionan juntos. Haz las correcciones necesarias en tu rama y confírmalas antes de publicar:</p>
+        <pre><code>git status
+git push origin trabajo-js</code></pre>
       </div>
-
       <div class="paso">
-        <h3>5.2. Pasar una rama a <code>main</code></h3>
-        <p>Una sola persona realiza esta operación cada vez, con la rama ya probada. Ejemplo: integrar JavaScript.</p>
+        <h3>5.2. Integrar tu propia rama y publicar</h3>
+        <p>Continúa solo si las pruebas han pasado y sigue siendo tu turno. Como acabas de incorporar <code>main</code> a tu rama, esta integración puede hacerse sin crear otra fusión:</p>
         <pre><code>git switch main
-git pull origin main
-git merge trabajo-js
-git push origin main</code></pre>
-        <p>Después, todas las personas actualizan su copia local antes de continuar:</p>
+git pull --ff-only origin main
+git merge --ff-only trabajo-js</code></pre>
+        <p><code>--ff-only</code> permite avanzar una rama solo cuando no hay historias divergentes. Si falla el pull o el merge, no continúes ni fuerces la operación: consulta el apartado 7. Si <code>main</code> ha cambiado desde tus pruebas, vuelve a 5.1 y prueba de nuevo con esos cambios.</p>
+        <p>Comprueba la web desde <code>main</code>. Si encuentras un fallo, vuelve a tu rama, corrígelo y confirma allí los cambios; después repite la integración. Cuando todo funcione:</p>
+        <pre><code>git push origin main
+git switch trabajo-js
+git status</code></pre>
+        <p><strong>Solo cuando el push termine correctamente, avisa al siguiente compañero.</strong> Ya has vuelto a tu rama personal para continuar trabajando. No borres estas ramas: se reutilizan en los siguientes hitos.</p>
+      </div>
+      <div class="paso">
+        <h3>5.3. Recibir lo que han integrado los compañeros</h3>
+        <p>Todos, incluido quien acaba de integrar, reciben las novedades cuando les corresponda continuar. Antes de cambiar de rama, guarda y confirma cualquier cambio pendiente en tu rama personal. Ejemplo para JavaScript:</p>
         <pre><code>git switch main
-git pull origin main</code></pre>
+git pull --ff-only origin main
+git switch trabajo-js
+git merge main</code></pre>
+        <p>Resuelve los conflictos si los hay y prueba la web. Si haces correcciones, confírmalas en tu rama. Después:</p>
+        <pre><code>git push origin trabajo-js
+git status</code></pre>
+        <p><strong>Terminas en tu rama personal, no en main.</strong> Actualizar solo <code>main</code> no actualiza automáticamente las otras ramas.</p>
       </div>
-
-      <div class="aviso">
-        <p><strong>Orden sugerido en este proyecto:</strong> primero <code>trabajo-html-readme</code>, después <code>trabajo-css</code> y por último <code>trabajo-js</code>. Antes de cada integración, la persona responsable debe traer <code>main</code> a su rama, probar y solo entonces fusionar.</p>
-      </div>
-
-      <p>En un equipo profesional, lo habitual es abrir una <em>Pull Request</em> y que otra persona revise el cambio antes de pulsar Merge. En este proyecto se practica primero el flujo por terminal; la revisión sigue siendo buena idea aunque el merge se haga con Git Bash.</p>
+      <p>Una Pull Request permite pedir una revisión antes de integrar. Aquí practicamos primero el flujo por terminal: cada alumno integra su propia rama por turnos y puede pedir a un compañero que revise su trabajo.</p>
     </section>
 
     <section id="conflictos">
       <h2>6. Si aparece un conflicto</h2>
       <p>Un conflicto no es un desastre: Git ha detectado que dos cambios incompatibles afectan al mismo tramo de un archivo y pide a una persona que decida el resultado.</p>
 
-      <p>El archivo incluirá marcas como estas:</p>
+      <p>Si el merge muestra un conflicto, <strong>detente: no ejecutes todavía push ni cambies de rama</strong>. Ejecuta <code>git status</code> para identificar todos los archivos pendientes.</p>
+      <p>En un conflicto de texto pueden aparecer estas marcas. En el ejemplo estás en <code>trabajo-js</code> y has ejecutado <code>git merge main</code>:</p>
       <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
 &lt;h1&gt;Título de mi rama&lt;/h1&gt;
 =======
-&lt;h1&gt;Título de la otra rama&lt;/h1&gt;
-&gt;&gt;&gt;&gt;&gt;&gt;&gt; trabajo-html-readme</code></pre>
+&lt;h1&gt;Título integrado en main&lt;/h1&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code></pre>
 
       <ol>
-        <li>Abre el archivo en VS Code.</li>
+        <li>Abre en VS Code cada archivo que <code>git status</code> señale como no resuelto.</li>
         <li>Habla con la persona que modificó la otra versión.</li>
         <li>Deja únicamente el código correcto.</li>
         <li>Borra todas las marcas <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> y <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>.</li>
-        <li>Guarda, prueba la web y termina el merge:</li>
+        <li>Guarda y prueba la web. Prepara cada archivo resuelto con <code>git add</code>. Sustituye el nombre del ejemplo por el archivo real y repite la orden para todos los archivos afectados.</li>
       </ol>
 
       <pre><code>git add archivo-resuelto.html
-git commit -m "Resolver conflicto de integración"
-git push</code></pre>
+git status
+git commit -m "Resolver conflicto de integración"</code></pre>
 
+      <p>Antes del commit, comprueba que no quedan archivos sin resolver. Después vuelve al paso de la guía donde estabas: prueba y publica la rama cuando corresponda. <code>HEAD</code> representa tu rama actual; el nombre inferior indica la rama que estabas incorporando.</p>
+      <p>Si no sabes cómo continuar, puedes cancelar <strong>un merge que aún está en curso</strong> con <code>git merge --abort</code>. Este comando no deshace una fusión ya confirmada. Por eso empezamos siempre con el directorio de trabajo limpio. Después revisa <code>git status</code> y pide ayuda.</p>
+      <p>Los conflictos por eliminación de archivos o con archivos binarios no siempre muestran estas marcas. En esos casos, revisa <code>git status</code> con el profesor.</p>
       <div class="correcto">
         <p>La mejor prevención es coordinar los <code>id</code> y las clases antes de escribir, tocar zonas diferentes del archivo cuando sea posible e integrar a menudo.</p>
       </div>
@@ -310,6 +348,22 @@ git push</code></pre>
             <td>Comprueba <code>git status</code> y cambia a tu rama con <code>git switch TU-RAMA</code>. Los cambios sin confirmar suelen viajar contigo si no chocan con archivos de la rama destino. Comprueba de nuevo <code>git status</code>.</td>
           </tr>
           <tr>
+            <td><code>non-fast-forward</code>, <code>fetch first</code> o push rechazado por cambios remotos</td>
+            <td>Hay cambios en GitHub que tu rama no incorpora. No uses <code>push --force</code>. Comprueba <code>git branch</code> y <code>git status</code>, avisa al equipo y pausa la integración. Si el rechazo afecta a tu rama personal, prueba <code>git pull --ff-only origin TU-RAMA</code> estando en ella; si falla, consulta al profesor.</td>
+          </tr>
+          <tr>
+            <td><code>Not possible to fast-forward</code></td>
+            <td>Las historias han divergido. Si falla <code>git merge --ff-only trabajo-js</code> al integrar, vuelve al paso 5.1 para incorporar main a tu rama y probar. Si falla un <code>pull --ff-only</code>, conserva tus commits y pide ayuda; no borres cambios ni fuerces el push.</td>
+          </tr>
+          <tr>
+            <td>El push a main falla después de integrar localmente</td>
+            <td>Otro cambio pudo llegar antes. No repitas a ciegas ni fuerces el push. Coordina el turno y pide ayuda para incorporar lo publicado: main local ya puede contener tu integración y necesitar una reconciliación antes de continuar.</td>
+          </tr>
+          <tr>
+            <td><code>Author identity unknown</code> o error de autenticación</td>
+            <td>Para la identidad del commit, configura nombre y correo como en 2.2. Para acceder a GitHub, comprueba la cuenta, la invitación aceptada y el inicio de sesión de 2.3. Son cuestiones distintas.</td>
+          </tr>
+          <tr>
             <td>Quiero saber dónde estoy</td>
             <td><code>git branch</code>: el asterisco señala la rama actual. <code>git status</code> muestra qué está pendiente.</td>
           </tr>
@@ -319,6 +373,7 @@ git push</code></pre>
 
     <section id="chuleta">
       <h2>8. Chuleta para proyectar</h2>
+      <p><strong>pull no cambia de rama.</strong> Descarga e incorpora los cambios en la rama actual. Primero selecciona la rama que quieres actualizar. Con <code>--ff-only</code>, Git se detiene si hace falta resolver una divergencia, en lugar de crear una fusión inesperada.</p>
       <table>
         <thead>
           <tr><th>Quiero…</th><th>Comando</th></tr>
@@ -328,7 +383,7 @@ git push</code></pre>
           <tr><td>Ver archivos modificados</td><td><code>git status</code></td></tr>
           <tr><td>Cambiar de rama</td><td><code>git switch nombre-rama</code></td></tr>
           <tr><td>Crear rama y entrar</td><td><code>git switch -c nombre-rama</code></td></tr>
-          <tr><td>Traer cambios de GitHub</td><td><code>git pull origin nombre-rama</code></td></tr>
+          <tr><td>Actualizar una rama desde GitHub</td><td><code>git switch nombre-rama</code><br><code>git pull --ff-only origin nombre-rama</code></td></tr>
           <tr><td>Preparar un archivo</td><td><code>git add ruta/del/archivo</code></td></tr>
           <tr><td>Guardar un punto de control</td><td><code>git commit -m "Mensaje claro"</code></td></tr>
           <tr><td>Subir la rama actual</td><td><code>git push</code></td></tr>
@@ -337,7 +392,7 @@ git push</code></pre>
       </table>
     </section>
 
-    <section>
+    <section id="entrega">
       <h2>9. Checklist antes de entregar</h2>
       <ul class="checklist">
         <li>La rama <code>main</code> contiene HTML, CSS y JavaScript integrados.</li>
@@ -345,7 +400,8 @@ git push</code></pre>
         <li>No quedan marcas de conflicto en ningún archivo.</li>
         <li>El <code>README.md</code> explica el proyecto y cómo abrirlo.</li>
         <li>Todos los integrantes tienen commits propios y pueden explicar qué realizaron.</li>
-        <li>El equipo revisó <code>git status</code>: no hay cambios importantes sin guardar.</li>
+        <li>El equipo revisó <code>git status</code>: no hay cambios pendientes y todos los commits de la entrega se han publicado.</li>
+        <li>Cada alumno ha vuelto a su rama personal después de integrar.</li>
       </ul>
     </section>
   </main>
