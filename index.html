@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía de Git Bash para un proyecto frontend en equipos de tres personas.">
+  <title>Git Bash en equipo · Guía para proyectos frontend</title>
+  <style>
+    :root {
+      --fondo: #f8fafc;
+      --superficie: #ffffff;
+      --texto: #172033;
+      --suave: #536176;
+      --acento: #075985;
+      --acento-suave: #e0f2fe;
+      --linea: #cbd5e1;
+      --aviso: #fff7ed;
+      --codigo: #10233d;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--codigo);
+      color: #f8fafc;
+      padding: 3rem 1.25rem;
+    }
+
+    .contenedor {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header p { max-width: 720px; color: #cbd5e1; margin-bottom: 0; }
+
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.12; margin: 0 0 .8rem; }
+    h2 { margin-top: 3rem; padding-bottom: .45rem; border-bottom: 2px solid var(--linea); }
+    h3 { margin-top: 2rem; }
+    h2, h3 { line-height: 1.25; }
+
+    main { padding: 1.5rem 1.25rem 4rem; }
+
+    nav {
+      background: var(--superficie);
+      border: 1px solid var(--linea);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+
+    nav a { color: var(--acento); margin-right: 1rem; white-space: nowrap; }
+
+    .idea, .aviso, .correcto {
+      border-left: 5px solid var(--acento);
+      background: var(--acento-suave);
+      padding: 1rem 1.2rem;
+      margin: 1.25rem 0;
+    }
+
+    .aviso { border-color: #c2410c; background: var(--aviso); }
+    .correcto { border-color: #15803d; background: #f0fdf4; }
+
+    .idea p, .aviso p, .correcto p { margin: 0; }
+
+    code {
+      background: #e2e8f0;
+      padding: .1rem .3rem;
+      border-radius: 3px;
+      font-size: .92em;
+    }
+
+    pre {
+      overflow-x: auto;
+      background: var(--codigo);
+      color: #e2e8f0;
+      padding: 1rem 1.2rem;
+      border-radius: 4px;
+      line-height: 1.5;
+    }
+
+    pre code { background: transparent; padding: 0; color: inherit; }
+
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { padding: .7rem; border: 1px solid var(--linea); text-align: left; vertical-align: top; }
+    th { background: #e2e8f0; }
+
+    .paso {
+      background: var(--superficie);
+      border: 1px solid var(--linea);
+      margin: 1.25rem 0;
+      padding: 1.25rem;
+    }
+
+    .paso h3 { margin-top: 0; }
+
+    .checklist { padding-left: 1.25rem; }
+    .checklist li { margin: .45rem 0; }
+
+    footer {
+      padding: 1.5rem 1.25rem;
+      border-top: 1px solid var(--linea);
+      color: var(--suave);
+    }
+
+    @media (max-width: 650px) {
+      table { font-size: .92rem; }
+      th, td { padding: .5rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="contenedor">
+      <h1>Git Bash en equipo</h1>
+      <p>Guía paso a paso para desarrollar una aplicación frontend en grupos de tres: HTML/README, CSS y JavaScript.</p>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <nav aria-label="Índice de la guía">
+      <a href="#idea">Idea principal</a>
+      <a href="#preparacion">Preparación</a>
+      <a href="#ramas">Ramas</a>
+      <a href="#diario">Trabajo diario</a>
+      <a href="#integrar">Integrar</a>
+      <a href="#conflictos">Conflictos</a>
+      <a href="#chuleta">Chuleta</a>
+    </nav>
+
+    <section id="idea">
+      <h2>1. La idea en un dibujo</h2>
+      <pre><code>main  ── versión integrada, probada y compartida
+  ├── trabajo-html-readme ── estructura, index.html y README
+  ├── trabajo-css          ── estilos dentro de css/
+  └── trabajo-js           ── comportamiento dentro de js/</code></pre>
+
+      <div class="idea">
+        <p><strong>Regla principal:</strong> nadie programa directamente en <code>main</code>. Cada persona trabaja y guarda avances en su rama. Cuando una parte funciona junto con lo último de <code>main</code>, se incorpora mediante un <em>merge</em>.</p>
+      </div>
+
+      <p>El reparto por carpetas es una simplificación útil para este primer proyecto. En equipos profesionales se suele repartir por funcionalidades completas, porque HTML, CSS y JavaScript se necesitan entre sí. Por eso el equipo debe acordar previamente los <code>id</code>, las clases CSS y los nombres de archivos.</p>
+
+      <table>
+        <thead>
+          <tr><th>Responsabilidad</th><th>Rama sugerida</th><th>Zona principal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HTML y documentación</td><td><code>trabajo-html-readme</code></td><td><code>index.html</code>, <code>html/</code> y <code>README.md</code></td></tr>
+          <tr><td>Estilos</td><td><code>trabajo-css</code></td><td><code>css/</code></td></tr>
+          <tr><td>JavaScript</td><td><code>trabajo-js</code></td><td><code>js/</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="preparacion">
+      <h2>2. Antes de empezar</h2>
+
+      <div class="paso">
+        <h3>2.1. Un repositorio y tres colaboradores</h3>
+        <ol>
+          <li>Una persona crea el repositorio en GitHub.</li>
+          <li>En <strong>Settings → Collaborators</strong> invita a las otras dos personas.</li>
+          <li>El repositorio contiene el esqueleto inicial: <code>index.html</code>, <code>css/</code>, <code>js/</code>, <code>html/</code> si hace falta y <code>README.md</code>.</li>
+          <li>Ese esqueleto se sube a <code>main</code> antes de crear ramas.</li>
+        </ol>
+      </div>
+
+      <div class="paso">
+        <h3>2.2. Clonar el repositorio</h3>
+        <p>Cada integrante abre Git Bash en la carpeta donde quiere guardar el proyecto y ejecuta:</p>
+        <pre><code>git clone URL_DEL_REPOSITORIO
+cd nombre-del-repositorio
+git branch</code></pre>
+        <p>El asterisco <code>*</code> indica la rama actual. Al comenzar debe aparecer <code>main</code>.</p>
+      </div>
+
+      <div class="aviso">
+        <p><strong><code>origin</code> no es un comando.</strong> Es el apodo que Git da al repositorio de GitHub después de clonarlo. Por eso escribimos <code>git pull origin main</code> o <code>git push origin trabajo-js</code>.</p>
+      </div>
+    </section>
+
+    <section id="ramas">
+      <h2>3. Crear y publicar una rama</h2>
+      <p>Cada integrante crea <strong>su propia rama</strong> desde una <code>main</code> actualizada. El ejemplo siguiente es para la persona responsable de JavaScript.</p>
+
+      <pre><code>git switch main
+git pull origin main
+git switch -c trabajo-js
+git push -u origin trabajo-js</code></pre>
+
+      <p>La última orden publica la rama por primera vez y deja configurada su relación con GitHub. Desde entonces normalmente bastará <code>git push</code>.</p>
+
+      <div class="idea">
+        <p>Si Git Bash informa de que no reconoce <code>switch</code>, usa la forma clásica equivalente: <code>git checkout main</code> y <code>git checkout -b trabajo-js</code>.</p>
+      </div>
+
+      <p>La persona de CSS sustituye <code>trabajo-js</code> por <code>trabajo-css</code>; la de HTML/README, por <code>trabajo-html-readme</code>.</p>
+    </section>
+
+    <section id="diario">
+      <h2>4. Trabajo diario: modificar, guardar y subir</h2>
+      <p>Antes de escribir código, comprueba la rama:</p>
+
+      <pre><code>git branch
+git status</code></pre>
+
+      <p>Al terminar una tarea pequeña y comprobable:</p>
+
+      <pre><code>git status
+git add js/app.js
+git commit -m "Añadir validación del formulario"
+git push</code></pre>
+
+      <div class="correcto">
+        <p><strong>Un commit es un punto de control.</strong> El mensaje debe explicar el cambio: “Crear estilos de cabecera”, “Añadir estructura de contacto”, “Corregir cálculo del total”. Evita mensajes como “cambios”, “hola” o “arreglo”.</p>
+      </div>
+
+      <p><code>git add .</code> también funciona, pero prepara <strong>todo</strong> lo modificado. Al empezar, es más seguro indicar el archivo o carpeta que realmente quieres incluir.</p>
+    </section>
+
+    <section id="integrar">
+      <h2>5. Integrar por hitos, no el último día</h2>
+      <p>No esperéis a terminar el proyecto entero. Integrad, probad y repetid al cerrar cada hito: estructura inicial, estilos base, primera interacción, versión de entrega… Así los conflictos son pequeños.</p>
+
+      <div class="paso">
+        <h3>5.1. Antes de integrar: traer <code>main</code> a tu rama</h3>
+        <p>Ejemplo para la rama de JavaScript. Antes, guarda o confirma cualquier cambio que tengas en curso.</p>
+        <pre><code>git switch main
+git pull origin main
+git switch trabajo-js
+git merge main
+git push</code></pre>
+        <p>Ahora <code>trabajo-js</code> contiene su trabajo y lo que ya se integró en <code>main</code>. Abre la web en el navegador y comprueba que HTML, CSS y JavaScript siguen encajando.</p>
+      </div>
+
+      <div class="paso">
+        <h3>5.2. Pasar una rama a <code>main</code></h3>
+        <p>Una sola persona realiza esta operación cada vez, con la rama ya probada. Ejemplo: integrar JavaScript.</p>
+        <pre><code>git switch main
+git pull origin main
+git merge trabajo-js
+git push origin main</code></pre>
+        <p>Después, todas las personas actualizan su copia local antes de continuar:</p>
+        <pre><code>git switch main
+git pull origin main</code></pre>
+      </div>
+
+      <div class="aviso">
+        <p><strong>Orden sugerido en este proyecto:</strong> primero <code>trabajo-html-readme</code>, después <code>trabajo-css</code> y por último <code>trabajo-js</code>. Antes de cada integración, la persona responsable debe traer <code>main</code> a su rama, probar y solo entonces fusionar.</p>
+      </div>
+
+      <p>En un equipo profesional, lo habitual es abrir una <em>Pull Request</em> y que otra persona revise el cambio antes de pulsar Merge. En este proyecto se practica primero el flujo por terminal; la revisión sigue siendo buena idea aunque el merge se haga con Git Bash.</p>
+    </section>
+
+    <section id="conflictos">
+      <h2>6. Si aparece un conflicto</h2>
+      <p>Un conflicto no es un desastre: Git ha detectado que dos cambios incompatibles afectan al mismo tramo de un archivo y pide a una persona que decida el resultado.</p>
+
+      <p>El archivo incluirá marcas como estas:</p>
+      <pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+&lt;h1&gt;Título de mi rama&lt;/h1&gt;
+=======
+&lt;h1&gt;Título de la otra rama&lt;/h1&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; trabajo-html-readme</code></pre>
+
+      <ol>
+        <li>Abre el archivo en VS Code.</li>
+        <li>Habla con la persona que modificó la otra versión.</li>
+        <li>Deja únicamente el código correcto.</li>
+        <li>Borra todas las marcas <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> y <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>.</li>
+        <li>Guarda, prueba la web y termina el merge:</li>
+      </ol>
+
+      <pre><code>git add archivo-resuelto.html
+git commit -m "Resolver conflicto de integración"
+git push</code></pre>
+
+      <div class="correcto">
+        <p>La mejor prevención es coordinar los <code>id</code> y las clases antes de escribir, tocar zonas diferentes del archivo cuando sea posible e integrar a menudo.</p>
+      </div>
+    </section>
+
+    <section id="problemas">
+      <h2>7. Mensajes frecuentes de Git</h2>
+      <table>
+        <thead>
+          <tr><th>Mensaje o situación</th><th>Qué significa y qué hacer</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>Please commit your changes or stash them before you switch branches</code></td>
+            <td>Hay cambios sin confirmar. Revisa <code>git status</code>, guarda lo que corresponda con <code>git add</code> y <code>git commit</code> antes de cambiar de rama.</td>
+          </tr>
+          <tr>
+            <td>Se abre un editor para el mensaje de merge</td>
+            <td>Git necesita guardar el mensaje del commit de fusión. En Vim: pulsa <code>Esc</code>, escribe <code>:wq</code> y pulsa Intro.</td>
+          </tr>
+          <tr>
+            <td>He escrito código en <code>main</code>, pero aún no hice commit</td>
+            <td>Comprueba <code>git status</code> y cambia a tu rama con <code>git switch TU-RAMA</code>. Los cambios sin confirmar suelen viajar contigo si no chocan con archivos de la rama destino. Comprueba de nuevo <code>git status</code>.</td>
+          </tr>
+          <tr>
+            <td>Quiero saber dónde estoy</td>
+            <td><code>git branch</code>: el asterisco señala la rama actual. <code>git status</code> muestra qué está pendiente.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="chuleta">
+      <h2>8. Chuleta para proyectar</h2>
+      <table>
+        <thead>
+          <tr><th>Quiero…</th><th>Comando</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ver la rama actual</td><td><code>git branch</code></td></tr>
+          <tr><td>Ver archivos modificados</td><td><code>git status</code></td></tr>
+          <tr><td>Cambiar de rama</td><td><code>git switch nombre-rama</code></td></tr>
+          <tr><td>Crear rama y entrar</td><td><code>git switch -c nombre-rama</code></td></tr>
+          <tr><td>Traer cambios de GitHub</td><td><code>git pull origin nombre-rama</code></td></tr>
+          <tr><td>Preparar un archivo</td><td><code>git add ruta/del/archivo</code></td></tr>
+          <tr><td>Guardar un punto de control</td><td><code>git commit -m "Mensaje claro"</code></td></tr>
+          <tr><td>Subir la rama actual</td><td><code>git push</code></td></tr>
+          <tr><td>Integrar otra rama en la actual</td><td><code>git merge otra-rama</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>9. Checklist antes de entregar</h2>
+      <ul class="checklist">
+        <li>La rama <code>main</code> contiene HTML, CSS y JavaScript integrados.</li>
+        <li>La web se ha probado desde una copia actualizada de <code>main</code>.</li>
+        <li>No quedan marcas de conflicto en ningún archivo.</li>
+        <li>El <code>README.md</code> explica el proyecto y cómo abrirlo.</li>
+        <li>Todos los integrantes tienen commits propios y pueden explicar qué realizaron.</li>
+        <li>El equipo revisó <code>git status</code>: no hay cambios importantes sin guardar.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="contenedor">Guía de aula · Git Bash · Proyecto frontend en equipos de tres</div>
+  </footer>
+</body>
+</html>
